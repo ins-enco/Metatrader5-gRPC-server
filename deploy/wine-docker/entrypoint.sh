@@ -135,8 +135,9 @@ autostart_ini_win='C:\mt5-autostart.ini'
 # its downloads in <data dir>/liveupdate, so a regular file under that name
 # leaves it nowhere to put them. The data dir is named after the MD5 of the
 # upper-cased install path in UTF-16LE.
-mt5_install_dir="${mt5_terminal_path%\\*}"
-mt5_data_id="$(printf '%s' "${mt5_install_dir^^}" | iconv -t UTF-16LE | md5sum | cut -c1-32)"
+mt5_install_dir="${mt5_terminal_path//\//\\}"
+mt5_install_dir="${mt5_install_dir%\\*}"
+mt5_data_id="$(printf '%s' "${mt5_install_dir^^}" | iconv -f UTF-8 -t UTF-16LE | md5sum | cut -c1-32)"
 mt5_data_dir="${WINEPREFIX}/drive_c/users/$(id -un)/AppData/Roaming/MetaQuotes/Terminal/${mt5_data_id^^}"
 liveupdate_path="${mt5_data_dir}/liveupdate"
 

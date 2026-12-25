@@ -78,6 +78,10 @@ the prefix have to fit together: MT5 build 6410 does not start under Wine 10.0.
   changes it. Brokers do stop accepting old builds, so update on purpose now and
   then: try the new build on a copy of the volume, then start once with
   `MT5_LIVEUPDATE=true`, restart after the download, and set it back.
+- **Empty volume:** the `mt5setup.exe` offered on 2026-12-25 stops at the same
+  "debugger has been found" box under Wine 11.0, so the automatic install does
+  not finish. Copy `C:\Program Files\MetaTrader 5` from a backup into the new
+  prefix; the entrypoint then skips the installer. Keep a copy of the volume.
 
 ## Notes
 
