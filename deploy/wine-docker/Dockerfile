@@ -11,7 +11,11 @@ ARG PYTHON_VERSION=3.11.9
 # aborts the whole process on a partial socket write (a CHECK in
 # windows_endpoint.cc). Leaving it unpinned also means any rebuild silently
 # swaps the production runtime - see the commit message for measurements.
-ARG WINE_VERSION=10.0.0.0~noble-1
+# Wine 10.0 passes that test, but MT5 build 6410 does not start under it: it
+# stops at a "debugger has been found" message box. It starts under Wine 11.0.
+# Before changing this, test both: large responses to a client on another
+# machine, and the terminal build that is installed in the prefix.
+ARG WINE_VERSION=11.0.0.0~noble-1
 
 RUN dpkg --add-architecture i386 \
     && apt-get update \

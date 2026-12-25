@@ -55,7 +55,11 @@ wait_for_file() {
     return 1
 }
 
-wineboot --init
+# On the first start with a new Wine version, wineboot upgrades the prefix and
+# offers to install Mono and Gecko in a dialog. Nobody can answer it under Xvfb,
+# so the start hangs there for good. MT5 and Python need neither, so both are
+# switched off for this one command.
+WINEDLLOVERRIDES="mscoree,mshtml=" wineboot --init
 wine reg add "HKEY_CURRENT_USER\\Software\\Wine" /v Version /t REG_SZ /d "win10" /f
 
 
@@ -124,6 +128,31 @@ autostart_ini_win='C:\mt5-autostart.ini'
     printf 'Account=0\r\n'
     printf 'Profile=0\r\n'
 } > "${autostart_ini}"
+
+# MT5 LiveUpdate downloads a new build in the background and applies it at the
+# next start. In a container that means a plain restart can swap the terminal
+# binary, days after the download and with nobody watching. The terminal keeps
+# its downloads in <data dir>/liveupdate, so a regular file under that name
+# leaves it nowhere to put them. The data dir is named after the MD5 of the
+# upper-cased install path in UTF-16LE.
+mt5_install_dir="${mt5_terminal_path%\\*}"
+mt5_data_id="$(printf '%s' "${mt5_install_dir^^}" | iconv -t UTF-16LE | md5sum | cut -c1-32)"
+mt5_data_dir="${WINEPREFIX}/drive_c/users/$(id -un)/AppData/Roaming/MetaQuotes/Terminal/${mt5_data_id^^}"
+liveupdate_path="${mt5_data_dir}/liveupdate"
+
+if [ "${MT5_LIVEUPDATE:-false}" = "true" ]; then
+    if [ -f "${liveupdate_path}" ]; then
+        rm -f "${liveupdate_path}"
+    fi
+    echo "MT5 LiveUpdate is allowed: the terminal may replace itself at any start."
+else
+    if [ -d "${liveupdate_path}" ]; then
+        rm -rf "${liveupdate_path}"
+    fi
+    mkdir -p "${mt5_data_dir}"
+    echo "LiveUpdate is blocked on purpose, see MT5_LIVEUPDATE." > "${liveupdate_path}"
+    echo "MT5 LiveUpdate is blocked (set MT5_LIVEUPDATE=true to allow it)."
+fi
 
 wine "${mt5_terminal_path}" "/config:${autostart_ini_win}" >/tmp/mt5-terminal.log 2>&1 &
 sleep "${MT5_STARTUP_DELAY:-20}"
