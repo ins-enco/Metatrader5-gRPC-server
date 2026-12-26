@@ -54,7 +54,6 @@ Configure these values in `deploy/wine-docker/docker-compose.yml`.
 | `MT5_SETUP_URL` | `https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe` | MetaTrader 5 Windows installer URL downloaded on first startup when MT5 is missing. Override this to use a pinned/internal installer mirror. |
 | `MT5_TERMINAL_PATH` | `C:\Program Files\MetaTrader 5\terminal64.exe` | Windows path used by Wine to start MT5. Keep this in sync with the installed MT5 location. |
 | `MT5_INSTALL_TIMEOUT` | `600` | Seconds to wait for `/wineprefix/drive_c/Program Files/MetaTrader 5/terminal64.exe` after the installer exits. Increase on slow hosts. |
-| `MT5_LIVEUPDATE` | `false` | MT5 downloads new builds in the background and applies them at its next start, so a plain restart can swap the terminal. By default the entrypoint blocks this by putting a file where the terminal keeps its downloads. Set to `true` to let the terminal update itself. |
 | `MT5_STARTUP_DELAY` | `20` | Seconds to wait after launching MT5 before starting the Python gRPC server. Increase if MT5 starts slowly. |
 
 The entrypoint also honors these image/runtime variables if you need to tune the
@@ -74,10 +73,14 @@ the prefix have to fit together: MT5 build 6410 does not start under Wine 10.0.
   there is no way back. Copy the volume first. If that first start is
   interrupted, the prefix stays half upgraded, because Wine writes
   `.update-timestamp` before it is done. Delete that file to run it again.
-- **Terminal:** with LiveUpdate blocked the build stays as it is until someone
-  changes it. Brokers do stop accepting old builds, so update on purpose now and
-  then: try the new build on a copy of the volume, then start once with
-  `MT5_LIVEUPDATE=true`, restart after the download, and set it back.
+- **Terminal:** MT5 updates itself. LiveUpdate downloads a new build while the
+  terminal runs and applies it at the next start of the container, which can be
+  weeks later. A new build can need a newer Wine: build 6380 raised the minimum
+  to Wine 11. If the terminal does not start after a restart, look for a
+  `build ... started` line in `MetaTrader 5/logs`, and check the MT5 release
+  notes for the Wine version. Raise `WINE_VERSION`, or put the previous
+  `terminal64.exe` back until then. A copy of it stays in the `liveupdate`
+  folder of the terminal's data directory until the new build has started.
 - **Empty volume:** the `mt5setup.exe` offered on 2026-12-25 stops at the same
   "debugger has been found" box under Wine 11.0, so the automatic install does
   not finish. Copy `C:\Program Files\MetaTrader 5` from a backup into the new
