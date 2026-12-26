@@ -17,7 +17,6 @@ services:
       MT5_TERMINAL_PATH: 'C:\Program Files\MetaTrader 5\terminal64.exe'
       MT5_INSTALL_TIMEOUT: "600"
       MT5_STARTUP_DELAY: "20"
-      MT5_LIVEUPDATE: "false"
     volumes:
       - wineprefix:/wineprefix
     shm_size: "1gb"
