@@ -79,8 +79,8 @@ the prefix have to fit together: MT5 build 6410 does not start under Wine 10.0.
   to Wine 11. If the terminal does not start after a restart, look for a
   `build ... started` line in `MetaTrader 5/logs`, and check the MT5 release
   notes for the Wine version. Raise `WINE_VERSION`, or put the previous
-  `terminal64.exe` back until then; LiveUpdate leaves a copy of it in the
-  `liveupdate` folder of the terminal's data directory.
+  `terminal64.exe` back until then. A copy of it stays in the `liveupdate`
+  folder of the terminal's data directory until the new build has started.
 - **Empty volume:** the `mt5setup.exe` offered on 2026-12-25 stops at the same
   "debugger has been found" box under Wine 11.0, so the automatic install does
   not finish. Copy `C:\Program Files\MetaTrader 5` from a backup into the new
